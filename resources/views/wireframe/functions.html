@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chức năng, nhiệm vụ - Đội Sát hạch, cấp GPLX CGĐB</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-body: #f4f6fb;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-soft: #e0ebff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border-soft: #e5e7eb;
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius-xl: 18px;
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR - Giống các trang trước */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            box-shadow: var(--shadow-soft);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-sub);
+            padding: 0 32px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            margin: 0 16px 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-sub);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .sidebar-user {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            margin: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .user-details p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+
+        .main-header {
+            margin-bottom: 24px;
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: var(--text-sub);
+        }
+
+        /* CONTENT CARDS */
+        .content-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-icon {
+            font-size: 28px;
+        }
+
+        .section-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        .section-content p {
+            margin-bottom: 16px;
+        }
+
+        .section-content ul, .section-content ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+
+        .section-content li {
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+        .section-content li strong {
+            color: var(--primary);
+        }
+
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* HIGHLIGHT BOX */
+        .highlight-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--primary);
+            padding: 24px;
+            margin: 24px 0;
+            border-radius: 12px;
+        }
+
+        .highlight-box h4 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .highlight-box p {
+            margin: 0;
+            font-style: italic;
+            color: #1e40af;
+            line-height: 1.7;
+        }
+
+        /* EDIT BUTTON */
+        .edit-btn {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(37, 99, 235, 0.4);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+
+            .content-card {
+                padding: 24px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">ĐỘI SÁT HẠCH</h2>
+                <p class="sidebar-subtitle">Phòng CSGT - CA Quảng Ninh</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Tổng quan</div>
+                    <div class="nav-item">
+                        <a href="introduction.html" class="nav-link">
+                            <span class="nav-icon">📝</span>
+                            Lời nói đầu
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="history.html" class="nav-link">
+                            <span class="nav-icon">📜</span>
+                            Lịch sử hình thành
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="functions.html" class="nav-link active">
+                            <span class="nav-icon">⚙️</span>
+                            Chức năng, nhiệm vụ
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Quản lý cán bộ</div>
+                    <div class="nav-item">
+                        <a href="leaders-room.html" class="nav-link">
+                            <span class="nav-icon">👔</span>
+                            Lãnh đạo phòng
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="leaders-team.html" class="nav-link">
+                            <span class="nav-icon">🎖️</span>
+                            Chỉ huy đội
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="officers.html" class="nav-link">
+                            <span class="nav-icon">👥</span>
+                            Cán bộ
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="transferred-list.html" class="nav-link">
+                            <span class="nav-icon">📤</span>
+                            Đã chuyển công tác
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="retired-list.html" class="nav-link">
+                            <span class="nav-icon">🏖️</span>
+                            Đã nghỉ hưu
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Hoạt động</div>
+                    <div class="nav-item">
+                        <a href="annual-results.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            Kết quả hằng năm
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="awards.html" class="nav-link">
+                            <span class="nav-icon">🏆</span>
+                            Khen thưởng, kỷ luật
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="activities.html" class="nav-link">
+                            <span class="nav-icon">🎯</span>
+                            Các hoạt động
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="media-gallery.html" class="nav-link">
+                            <span class="nav-icon">📸</span>
+                            Video & Ảnh
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="articles.html" class="nav-link">
+                            <span class="nav-icon">📰</span>
+                            Các bài viết
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Khác</div>
+                    <div class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <span class="nav-icon">🌳</span>
+                            Sơ đồ tổ chức
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="profile.html" class="nav-link">
+                            <span class="nav-icon">👤</span>
+                            Hồ sơ cá nhân
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <h4 id="userName">Admin</h4>
+                        <p id="userRole">Quản trị viên</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="mobile-menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+
+            <div class="main-header">
+                <div class="breadcrumb">
+                    <a href="introduction.html">Tổng quan</a> / Chức năng, nhiệm vụ
+                </div>
+                <h1 class="page-title">Chức năng, nhiệm vụ</h1>
+                <p class="page-subtitle">Đội Sát hạch, cấp GPLX CGĐB - Phòng CSGT Công an tỉnh Quảng Ninh</p>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-label">Tổng số CBCS</div>
+                    <div class="stat-value">14</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-label">Sát hạch/tháng</div>
+                    <div class="stat-value">~500</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-label">Năm hoạt động</div>
+                    <div class="stat-value">15+</div>
+                </div>
+            </div>
+
+            <!-- CHỨC NĂNG -->
+            <div class="content-card">
+                <h2 class="section-title">
+                    <span class="section-icon">⚙️</span>
+                    Chức năng
+                </h2>
+                <div class="section-content">
+                    <p>
+                        Đội Sát hạch, cấp Giấy phép lái xe cơ giới đường bộ có chức năng tham mưu giúp Trưởng phòng Cảnh sát Giao thông thực hiện công tác quản lý nhà nước về sát hạch và cấp Giấy phép lái xe cơ giới đường bộ trên địa bàn tỉnh Quảng Ninh theo quy định của pháp luật.
+                    </p>
+                </div>
+            </div>
+
+            <!-- NHIỆM VỤ -->
+            <div class="content-card">
+                <h2 class="section-title">
+                    <span class="section-icon">📋</span>
+                    Nhiệm vụ cụ thể
+                </h2>
+                <div class="section-content">
+                    <ol>
+                        <li>
+                            <strong>Tổ chức sát hạch lái xe:</strong> Tiến hành sát hạch kiến thức pháp luật về giao thông đường bộ và sát hạch thực hành lái xe cho người học lái xe các hạng A1, A2, A3, A4, B1, B2, C, D, E, F theo quy định.
+                        </li>
+                        <li>
+                            <strong>Cấp và quản lý GPLX:</strong> Cấp, cấp lại, đổi, điều chỉnh Giấy phép lái xe cơ giới đường bộ; Thu hồi, tạm giữ GPLX theo thẩm quyền và quy định của pháp luật.
+                        </li>
+                        <li>
+                            <strong>Kiểm tra, giám sát:</strong> Kiểm tra, giám sát hoạt động của các cơ sở đào tạo lái xe trên địa bàn; Phát hiện và xử lý các vi phạm trong hoạt động đào tạo và sát hạch lái xe.
+                        </li>
+                        <li>
+                            <strong>Quản lý cơ sở dữ liệu:</strong> Xây dựng và quản lý cơ sở dữ liệu về GPLX; Kết nối, trao đổi thông tin với Cục Cảnh sát Giao thông (Bộ Công an) và các đơn vị có liên quan.
+                        </li>
+                        <li>
+                            <strong>Tuyên truyền, phổ biến pháp luật:</strong> Tuyên truyền, phổ biến pháp luật về trật tự an toàn giao thông đường bộ; Hướng dẫn, giải đáp thắc mắc của người dân về sát hạch và cấp GPLX.
+                        </li>
+                        <li>
+                            <strong>Công tác hành chính:</strong> Tiếp nhận hồ sơ, giải quyết thủ tục hành chính liên quan đến sát hạch và cấp GPLX; Đảm bảo quy trình minh bạch, công khai, đúng quy định.
+                        </li>
+                        <li>
+                            <strong>Nghiên cứu, ứng dụng công nghệ:</strong> Nghiên cứu, đề xuất ứng dụng khoa học công nghệ vào hoạt động sát hạch, cấp phép; Hiện đại hóa quy trình làm việc, nâng cao chất lượng phục vụ.
+                        </li>
+                        <li>
+                            <strong>Phối hợp liên ngành:</strong> Phối hợp với các phòng, ban chức năng thuộc Công an tỉnh, Sở GTVT và các cơ quan liên quan trong công tác quản lý hoạt động đào tạo, sát hạch lái xe.
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ĐỊNH HƯỚNG -->
+            <div class="content-card">
+                <h2 class="section-title">
+                    <span class="section-icon">🎯</span>
+                    Định hướng phát triển
+                </h2>
+                <div class="section-content">
+                    <p>
+                        Trong những năm tới, Đội sẽ tiếp tục nâng cao chất lượng hoạt động, hiện đại hóa cơ sở vật chất, trang thiết bị, ứng dụng mạnh mẽ công nghệ 4.0, trí tuệ nhân tạo (AI) vào công tác sát hạch và quản lý GPLX.
+                    </p>
+                    
+                    <div class="highlight-box">
+                        <h4>Mục tiêu phấn đấu</h4>
+                        <p>
+                            "Trở thành đơn vị tiên phong trong cả nước về ứng dụng công nghệ số trong công tác sát hạch và cấp GPLX, đảm bảo sự minh bạch, công bằng, phục vụ nhân dân tốt nhất, góp phần xây dựng văn hóa giao thông văn minh, an toàn trên địa bàn tỉnh Quảng Ninh."
+                        </p>
+                    </div>
+
+                    <p>
+                        <strong>Các hướng ưu tiên:</strong>
+                    </p>
+                    <ul>
+                        <li>Đầu tư nâng cấp hệ thống camera giám sát, thiết bị sát hạch tự động</li>
+                        <li>Xây dựng ứng dụng di động phục vụ tra cứu, đặt lịch sát hạch online</li>
+                        <li>Số hóa hoàn toàn quy trình cấp phép, giảm thiểu thời gian chờ đợi</li>
+                        <li>Nâng cao năng lực chuyên môn nghiệp vụ cho đội ngũ CBCS</li>
+                        <li>Tăng cường phối hợp liên ngành trong công tác quản lý đào tạo, sát hạch lái xe</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Edit Button (chỉ hiện với Admin) -->
+            <button class="edit-btn" id="editBtn" onclick="editContent()" style="display: none;" title="Chỉnh sửa nội dung">
+                ✏️
+            </button>
+        </main>
+    </div>
+
+    <script>
+        // Kiểm tra quyền truy cập
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const username = localStorage.getItem('username');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            // Cập nhật thông tin user
+            document.getElementById('userName').textContent = username === 'trienkhaiweb' ? 'Admin' : username;
+            document.getElementById('userRole').textContent = userRole === 'admin' ? 'Quản trị viên' : 'Cán bộ';
+            document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+            
+            // Hiện nút edit cho admin
+            if (userRole === 'admin') {
+                document.getElementById('editBtn').style.display = 'flex';
+            }
+            
+            return { username, userRole };
+        }
+
+        // Đăng xuất
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = 'login.html';
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Chỉnh sửa nội dung
+        function editContent() {
+            alert('Chức năng chỉnh sửa nội dung đang được phát triển!');
+        }
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

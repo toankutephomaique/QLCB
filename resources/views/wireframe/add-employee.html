@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm nhân viên - Hệ thống quản lý nhân sự</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-body: #f4f6fb;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-soft: #e0ebff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border-soft: #e5e7eb;
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius-xl: 18px;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            box-shadow: var(--shadow-soft);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            margin: 0 16px 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-sub);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .sidebar-user {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .user-details p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-sub);
+            border: 1px solid var(--border-soft);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* FORM */
+        .form-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 32px;
+            max-width: 800px;
+        }
+
+        .form-header {
+            margin-bottom: 32px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-soft);
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+
+        /* FILE UPLOAD */
+        .upload-area {
+            border: 2px dashed var(--border-soft);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--text-sub);
+        }
+
+        .upload-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-container {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* FORM ACTIONS */
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            padding: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Quản lý nhân sự</h2>
+                <p class="sidebar-subtitle">Phòng CĐS & Sát Hạch</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item" id="employeeListNav">
+                    <a href="dashboard.html" class="nav-link">
+                        <span class="nav-icon">👥</span>
+                        Danh sách nhân viên
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="add-employee.html" class="nav-link active">
+                        <span class="nav-icon">➕</span>
+                        Thêm nhân viên
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <span class="nav-icon">👤</span>
+                        Hồ sơ cá nhân
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <span class="nav-icon">📊</span>
+                        Sơ đồ tổ chức
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <h4 id="userName">Admin</h4>
+                        <p id="userRole">Quản trị viên</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="main-header">
+                <div>
+                    <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                    <div class="breadcrumb">
+                        <a href="dashboard.html">Danh sách nhân viên</a> / Thêm mới
+                    </div>
+                    <h1 class="page-title">Thêm nhân viên mới</h1>
+                </div>
+                <div class="header-actions">
+                    <a href="dashboard.html" class="btn btn-secondary">
+                        ← Quay lại
+                    </a>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <div class="form-header">
+                    <h2 class="form-title">Thông tin nhân viên</h2>
+                    <p class="form-subtitle">Vui lòng điền đầy đủ thông tin nhân viên mới</p>
+                </div>
+
+                <form id="addEmployeeForm" onsubmit="handleAddEmployee(event)">
+                    <!-- Upload ảnh -->
+                    <div class="form-group form-group-full">
+                        <label class="form-label">Ảnh đại diện</label>
+                        <div class="upload-area" onclick="document.getElementById('avatarInput').click()"
+                            ondrop="handleDrop(event)" ondragover="handleDragOver(event)"
+                            ondragleave="handleDragLeave(event)">
+                            <div class="upload-icon">📷</div>
+                            <div class="upload-text">Chọn ảnh hoặc kéo thả vào đây</div>
+                            <div class="upload-hint">PNG, JPG, JPEG (tối đa 5MB)</div>
+                        </div>
+                        <input type="file" id="avatarInput" class="file-input" accept="image/*"
+                            onchange="handleFileSelect(event)">
+                        <div class="preview-container" id="previewContainer" style="display: none;">
+                            <img id="previewImage" class="preview-image" src="" alt="Preview">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <!-- Thông tin cơ bản -->
+                        <div class="form-group">
+                            <label for="name" class="form-label">Họ và tên *</label>
+                            <input type="text" id="name" name="name" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone" class="form-label">Số điện thoại *</label>
+                            <input type="tel" id="phone" name="phone" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" id="email" name="email" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department" class="form-label">Phòng ban</label>
+                            <select id="department" name="department" class="form-input form-select">
+                                <option value="Phòng CĐS & Sát Hạch">Phòng CĐS & Sát Hạch</option>
+                                <option value="Phòng Kế hoạch">Phòng Kế hoạch</option>
+                                <option value="Phòng Tài chính">Phòng Tài chính</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="position" class="form-label">Chức vụ *</label>
+                            <select id="position" name="position" class="form-input form-select" required>
+                                <option value="">Chọn chức vụ</option>
+                                <option value="Trưởng phòng">Trưởng phòng</option>
+                                <option value="Phó phòng">Phó phòng</option>
+                                <option value="Tổ trưởng">Tổ trưởng</option>
+                                <option value="Chuyên viên">Chuyên viên</option>
+                                <option value="Cán bộ">Cán bộ</option>
+                                <option value="Nhân viên">Nhân viên</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="startDate" class="form-label">Ngày bắt đầu làm việc</label>
+                            <input type="date" id="startDate" name="startDate" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="salary" class="form-label">Mức lương (VNĐ)</label>
+                            <input type="number" id="salary" name="salary" class="form-input" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="education" class="form-label">Trình độ học vấn</label>
+                            <input type="text" id="education" name="education" class="form-input"
+                                placeholder="Ví dụ: Đại học Kinh tế">
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="form-group">
+                            <label for="address" class="form-label">Địa chỉ</label>
+                            <input type="text" id="address" name="address" class="form-input"
+                                placeholder="Địa chỉ thường trú">
+                        </div>
+                    </div>
+
+                    <!-- Nhiệm vụ và mô tả -->
+                    <div class="form-group form-group-full">
+                        <label for="duties" class="form-label">Nhiệm vụ công việc</label>
+                        <textarea id="duties" name="duties" class="form-input form-textarea"
+                            placeholder="Mô tả chi tiết nhiệm vụ và công việc được giao..."></textarea>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label for="description" class="form-label">Mô tả thêm</label>
+                        <textarea id="description" name="description" class="form-input form-textarea"
+                            placeholder="Thông tin bổ sung về nhân viên..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                            Hủy bỏ
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            💾 Lưu nhân viên
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/employees-data.js"></script>
+    <script>
+        // Kiểm tra quyền truy cập
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const username = localStorage.getItem('username');
+            const userRole = localStorage.getItem('userRole');
+
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            // Chỉ admin mới được thêm nhân viên
+            if (userRole !== 'admin') {
+                alert('Bạn không có quyền truy cập trang này!');
+                window.location.href = 'dashboard.html';
+                return false;
+            }
+
+            // Cập nhật thông tin user
+            document.getElementById('userName').textContent = username === 'trienkhaiweb' ? 'Admin' : 'User';
+            document.getElementById('userRole').textContent = 'Quản trị viên';
+            document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+
+            return { username, userRole };
+        }
+
+        // Đăng xuất
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = 'login.html';
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Xử lý upload file
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File quá lớn! Vui lòng chọn file dưới 5MB.');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('previewContainer').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Xử lý drag & drop
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    document.getElementById('avatarInput').files = files;
+                    handleFileSelect({ target: { files: files } });
+                }
+            }
+        }
+
+        // Xử lý submit form
+        function handleAddEmployee(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const employeeData = {
+                name: formData.get('name'),
+                phone: formData.get('phone'),
+                email: formData.get('email'),
+                department: formData.get('department'),
+                position: formData.get('position'),
+                role: formData.get('position'), // role và position giống nhau
+                startDate: formData.get('startDate'),
+                salary: formData.get('salary'),
+                education: formData.get('education'),
+                address: formData.get('address'),
+                duties: formData.get('duties'),
+                description: formData.get('description'),
+                avatar: document.getElementById('previewImage').src || 'assets/images/default-avatar.png'
+            };
+
+            // Validate dữ liệu
+            if (!employeeData.name || !employeeData.phone || !employeeData.email || !employeeData.position) {
+                alert('Vui lòng điền đầy đủ các trường bắt buộc!');
+                return;
+            }
+
+            // Thêm nhân viên mới
+            try {
+                const newEmployee = addEmployee(employeeData);
+                alert('Thêm nhân viên thành công!');
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                alert('Có lỗi xảy ra khi thêm nhân viên: ' + error.message);
+            }
+        }
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function () {
+            checkAuth();
+        });
+    </script>
+</body>
+
+</html>

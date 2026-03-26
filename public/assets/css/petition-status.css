@@ -1,0 +1,244 @@
+CSS cho các badge trạng thái đơn thư
+
+.badge-status { 
+    padding: 6px 12px; 
+    border-radius: 6px; 
+    /* color: #fff;  */
+    font-weight: 500;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: inline-block !important;
+    text-align: center !important;
+    min-width: 120px !important;
+}
+
+.badge-status::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.badge-status:hover::before {
+    left: 100%;
+}
+
+/* ========================================
+   TRẠNG THÁI: CHƯA TIẾP NHẬN (UNRECEIVED)
+   ======================================== */
+.badge-unreceived { 
+    background: linear-gradient(135deg, #6c757d, #495057) !important; 
+    border: 1px solid #495057 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+} /* Chưa tiếp nhận - màu xám đậm */
+
+/* ========================================
+   TRẠNG THÁI: MỚI TIẾP NHẬN (PENDING)
+   ======================================== */
+.badge-pending { 
+    background: linear-gradient(135deg, #007bff, #0056b3) !important; 
+    border: 1px solid #0056b3 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+} /* Mới tiếp nhận - màu xanh dương */
+
+/* ========================================
+   TRẠNG THÁI: ĐANG XỬ LÝ (PROCESSING)
+   ======================================== */
+.badge-processing { 
+    background: linear-gradient(135deg, #ffc107, #e0a800) !important; 
+    border: 1px solid #e0a800 !important;
+    color: #000000 !important; 
+    font-weight: 600 !important;
+} /* Đang xử lý - màu vàng */
+
+/* ========================================
+   TRẠNG THÁI: ĐÃ PHẢN HỒI (RESPONDED)
+   ======================================== */
+.badge-responded { 
+    background: linear-gradient(135deg, #17a2b8, #138496) !important; 
+    border: 1px solid #138496 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+} /* Đã phản hồi - màu xanh dương nhạt */
+
+/* ========================================
+   TRẠNG THÁI: KHỞI TỐ VỤ ÁN (CASE OPENED)
+   ======================================== */
+.badge-case-opened,
+.badge-case_opened { 
+    background: linear-gradient(135deg, #dc3545, #c82333) !important; 
+    border: 1px solid #c82333 !important;
+    color: #ffffff !important; 
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3) !important;
+    font-weight: bold !important;
+} /* Khởi tố vụ án - màu đỏ */
+
+.badge-case-opened:hover,
+.badge-case_opened:hover {
+    background: linear-gradient(135deg, #c82333, #bd2130) !important;
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* ========================================
+   TRẠNG THÁI: ĐÓNG (CLOSED)
+   ======================================== */
+.badge-closed { 
+    background: linear-gradient(135deg, #28a745, #1e7e34) !important; 
+    border: 1px solid #1e7e34 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+} /* Đóng - màu xanh lá */
+
+/* Hiệu ứng hover cho badge */
+.badge-status:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15) !important;
+}
+
+/* Đảm bảo tất cả badge có hiệu ứng đẹp */
+.badge-unreceived:hover {
+    background: linear-gradient(135deg, #495057, #343a40) !important;
+    box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3) !important;
+}
+
+.badge-pending:hover {
+    background: linear-gradient(135deg, #0056b3, #004085) !important;
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3) !important;
+}
+
+.badge-processing:hover {
+    background: linear-gradient(135deg, #e0a800, #d39e00) !important;
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3) !important;
+}
+
+.badge-responded:hover {
+    background: linear-gradient(135deg, #138496, #117a8b) !important;
+    box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3) !important;
+}
+
+.badge-closed:hover {
+    background: linear-gradient(135deg, #1e7e34, #155724) !important;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+}
+
+/* CSS cho dropdown trạng thái trong modal */
+.status-option {
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 2px 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.status-option:hover {
+    background-color: #f8f9fa;
+}
+
+.status-option.selected {
+    background-color: #e3f2fd;
+    border-left: 3px solid #007bff;
+}
+
+/* CSS cho bảng để hiển thị đẹp hơn */
+.table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* CSS cho các nút hành động */
+.btn-action {
+    margin: 0 2px;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+
+
+/* CSS cho filter dropdown */
+#filter_status, #filter_type {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    transition: all 0.2s ease;
+}
+
+#filter_status:focus, #filter_type:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+}
+
+/* CSS cho card header */
+ .card-header.bg-primary {
+    background: linear-gradient(135deg, #007bff, #0056b3) !important;
+    border-bottom: none;
+} 
+
+/* CSS cho alert messages */
+.alert {
+    border-radius: 6px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+}
+
+/* CSS cho pagination */
+.pagination-custom .page-link {
+    border-radius: 4px;
+    margin: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.pagination-custom .page-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .badge-status {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+    
+    .btn-action {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+    
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+}

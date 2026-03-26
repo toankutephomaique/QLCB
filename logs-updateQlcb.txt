@@ -1,0 +1,10 @@
+Đã sửa:
+- giới hạn bắt buộc nhập các trường sau (học và tên, ngày tháng năm sinh, số điện thoại, email, phòng ban, chức vụ, thông tin công tác) để thêm cán bộ mới 
+(có thông báo nếu người dùng không nhập trường)
+
+Quy trình triển khai gặp lỗi máy khách:
+- Lỗi xảy ra ở C:\laragon\www\qlcb\storage\logs
+
+[2026-03-25 16:50:12] local.DEBUG: delete {"url":"http://127.0.0.1:8000/admin/officer/create","user_agent"
+:"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết - Chỉ huy đội</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-body: #f4f6fb;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-soft: #e0ebff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border-soft: #e5e7eb;
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius-xl: 18px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-sub);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .edit-btn {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        /* PROFILE HEADER */
+        .profile-header {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 40px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--primary-soft);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .profile-position {
+            font-size: 18px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .profile-meta {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 16px;
+        }
+
+        .status-badge.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.transferred {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* INFO SECTIONS */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 24px;
+        }
+
+        .info-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .info-value.empty {
+            color: var(--text-sub);
+            font-style: italic;
+        }
+
+        /* FULL WIDTH SECTIONS */
+        .info-card-full {
+            grid-column: 1 / -1;
+        }
+
+        .text-content {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        /* TIMELINE */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary-soft);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -27px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        .timeline-year {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .timeline-content {
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        /* TABLE */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .results-table th {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .results-table td {
+            font-size: 14px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-name {
+                font-size: 24px;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .info-label {
+                font-weight: 600;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="leaders-team.html" class="back-btn">
+                ← Quay lại
+            </a>
+            <button class="edit-btn" id="editBtn" style="display: none;" onclick="editCommander()">
+                ✏️ Chỉnh sửa
+            </button>
+        </div>
+
+        <!-- PROFILE HEADER -->
+        <div class="profile-header">
+            <img id="avatar" src="" alt="" class="profile-avatar">
+            <div class="profile-info">
+                <h1 class="profile-name" id="name">-</h1>
+                <div class="profile-position" id="position">-</div>
+                <div class="profile-meta">
+                    <div class="meta-item">
+                        <span>🎖️</span>
+                        <span id="rank">-</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>🆔</span>
+                        <span>SH: <span id="badgeNumber">-</span></span>
+                    </div>
+                    <div class="meta-item">
+                        <span>📞</span>
+                        <span id="phone">-</span>
+                    </div>
+                </div>
+                <span class="status-badge active" id="statusBadge">Đang công tác</span>
+            </div>
+        </div>
+
+        <!-- INFO GRID -->
+        <div class="info-grid">
+            <!-- Thông tin cơ bản -->
+            <div class="info-card">
+                <h3 class="info-card-title">
+                    📋 Thông tin cơ bản
+                </h3>
+                <div class="info-row">
+                    <div class="info-label">Họ và tên:</div>
+                    <div class="info-value" id="fullName">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Ngày sinh:</div>
+                    <div class="info-value" id="birthDate">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Cấp bậc:</div>
+                    <div class="info-value" id="rankDetail">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Số hiệu:</div>
+                    <div class="info-value" id="badgeNumberDetail">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Số điện thoại:</div>
+                    <div class="info-value" id="phoneDetail">-</div>
+                </div>
+            </div>
+
+            <!-- Chức vụ -->
+            <div class="info-card">
+                <h3 class="info-card-title">
+                    👔 Chức vụ
+                </h3>
+                <div class="info-row">
+                    <div class="info-label">Chức vụ chuyên môn:</div>
+                    <div class="info-value" id="professionalPosition">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Chức vụ Đảng:</div>
+                    <div class="info-value" id="partyPosition">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Chức vụ Đoàn:</div>
+                    <div class="info-value" id="youthPosition">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Chức vụ Hội:</div>
+                    <div class="info-value" id="associationPosition">-</div>
+                </div>
+            </div>
+
+            <!-- Địa chỉ liên hệ -->
+            <div class="info-card">
+                <h3 class="info-card-title">
+                    📍 Địa chỉ liên hệ
+                </h3>
+                <div class="info-row">
+                    <div class="info-label">Quê quán:</div>
+                    <div class="info-value" id="hometown">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Nơi ở hiện tại:</div>
+                    <div class="info-value" id="currentAddress">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Email:</div>
+                    <div class="info-value" id="email">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Số CCCD:</div>
+                    <div class="info-value" id="idNumber">-</div>
+                </div>
+            </div>
+
+            <!-- Thông tin công tác -->
+            <div class="info-card">
+                <h3 class="info-card-title">
+                    💼 Thông tin công tác
+                </h3>
+                <div class="info-row">
+                    <div class="info-label">Ngày nhận nhiệm vụ:</div>
+                    <div class="info-value" id="startDate">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Số Quyết định:</div>
+                    <div class="info-value" id="decisionNumber">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Ngày chuyển đi:</div>
+                    <div class="info-value" id="transferDate">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Đơn vị mới:</div>
+                    <div class="info-value" id="newUnit">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Ngày nghỉ hưu:</div>
+                    <div class="info-value" id="retirementDate">-</div>
+                </div>
+            </div>
+
+            <!-- Trình độ chuyên môn -->
+            <div class="info-card">
+                <h3 class="info-card-title">
+                    🎓 Trình độ chuyên môn
+                </h3>
+                <div class="info-row">
+                    <div class="info-label">Trình độ nghiệp vụ:</div>
+                    <div class="info-value" id="professionalLevel">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Chuyên ngành:</div>
+                    <div class="info-value" id="major">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Lý luận chính trị:</div>
+                    <div class="info-value" id="politicalTheory">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Trình độ khác:</div>
+                    <div class="info-value" id="otherDegree">-</div>
+                </div>
+            </div>
+
+            <!-- Bồi dưỡng & Quy hoạch -->
+            <div class="info-card">
+                <h3 class="info-card-title">
+                    🏅 Bồi dưỡng & Quy hoạch
+                </h3>
+                <div class="info-row">
+                    <div class="info-label">Bồi dưỡng nghiệp vụ:</div>
+                    <div class="info-value" id="trainingCourses">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Chứng nhận ANQP:</div>
+                    <div class="info-value" id="securityCertificate">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Quy hoạch:</div>
+                    <div class="info-value" id="planning">-</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Sát hạch viên hạng:</div>
+                    <div class="info-value" id="examinerClass">-</div>
+                </div>
+            </div>
+
+            <!-- Nhiệm vụ -->
+            <div class="info-card info-card-full">
+                <h3 class="info-card-title">
+                    📝 Nhiệm vụ được giao
+                </h3>
+                <div class="text-content" id="duties">
+                    Chưa có thông tin
+                </div>
+            </div>
+
+            <!-- Quá trình công tác -->
+            <div class="info-card info-card-full">
+                <h3 class="info-card-title">
+                    📅 Quá trình công tác
+                </h3>
+                <div class="timeline" id="workHistory">
+                    <div class="timeline-item">
+                        <div class="timeline-content">Chưa có thông tin</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phân loại chuyên môn -->
+            <div class="info-card info-card-full">
+                <h3 class="info-card-title">
+                    ⭐ Phân loại chuyên môn hằng năm
+                </h3>
+                <table class="results-table" id="professionalRating">
+                    <thead>
+                        <tr>
+                            <th>Năm</th>
+                            <th>Xếp loại</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-sub);">Chưa có dữ liệu</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Phân loại thi đua -->
+            <div class="info-card info-card-full">
+                <h3 class="info-card-title">
+                    🏆 Phân loại thi đua hằng năm
+                </h3>
+                <table class="results-table" id="emulationRating">
+                    <thead>
+                        <tr>
+                            <th>Năm</th>
+                            <th>Danh hiệu</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-sub);">Chưa có dữ liệu</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get commander ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const commanderId = parseInt(urlParams.get('id'));
+
+        // Check auth
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            // Show edit button for admin
+            if (userRole === 'admin') {
+                document.getElementById('editBtn').style.display = 'inline-flex';
+            }
+            
+            return true;
+        }
+
+        // Load commander data
+        function loadCommander() {
+            const commanders = JSON.parse(localStorage.getItem('commanders') || '[]');
+            const commander = commanders.find(c => c.id === commanderId);
+            
+            if (!commander) {
+                alert('Không tìm thấy thông tin!');
+                window.location.href = 'leaders-team.html';
+                return;
+            }
+            
+            // Fill basic info
+            document.getElementById('avatar').src = commander.avatar || 'assets/images/default-avatar.png';
+            document.getElementById('avatar').alt = commander.name;
+            document.getElementById('name').textContent = commander.name;
+            document.getElementById('position').textContent = commander.position;
+            document.getElementById('rank').textContent = commander.rank;
+            document.getElementById('badgeNumber').textContent = commander.badgeNumber;
+            document.getElementById('phone').textContent = commander.phone;
+            
+            // Status badge
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.textContent = commander.status;
+            statusBadge.className = `status-badge ${commander.status === 'Đang công tác' ? 'active' : 'transferred'}`;
+            
+            // Detailed info
+            fillValue('fullName', commander.name);
+            fillValue('birthDate', commander.birthDate);
+            fillValue('rankDetail', commander.rank);
+            fillValue('badgeNumberDetail', commander.badgeNumber);
+            fillValue('phoneDetail', commander.phone);
+            fillValue('professionalPosition', commander.professionalPosition);
+            fillValue('partyPosition', commander.partyPosition);
+            fillValue('youthPosition', commander.youthPosition);
+            fillValue('associationPosition', commander.associationPosition);
+            fillValue('hometown', commander.hometown);
+            fillValue('currentAddress', commander.currentAddress);
+            fillValue('email', commander.email);
+            fillValue('idNumber', commander.idNumber);
+            fillValue('startDate', commander.startDate);
+            fillValue('decisionNumber', commander.decisionNumber);
+            fillValue('transferDate', commander.transferDate);
+            fillValue('newUnit', commander.newUnit);
+            fillValue('retirementDate', commander.retirementDate);
+            fillValue('professionalLevel', commander.professionalLevel);
+            fillValue('major', commander.major);
+            fillValue('politicalTheory', commander.politicalTheory);
+            fillValue('otherDegree', commander.otherDegree);
+            fillValue('trainingCourses', commander.trainingCourses);
+            fillValue('securityCertificate', commander.securityCertificate);
+            fillValue('planning', commander.planning);
+            fillValue('examinerClass', commander.examinerClass);
+            fillValue('duties', commander.duties);
+            
+            // Work history
+            if (commander.workHistory) {
+                const historyHtml = commander.workHistory.map(item => `
+                    <div class="timeline-item">
+                        <div class="timeline-year">${item.year}</div>
+                        <div class="timeline-content">${item.content}</div>
+                    </div>
+                `).join('');
+                document.getElementById('workHistory').innerHTML = historyHtml;
+            }
+            
+            // Professional rating
+            if (commander.professionalRating && commander.professionalRating.length > 0) {
+                const ratingHtml = commander.professionalRating.map(item => `
+                    <tr>
+                        <td>${item.year}</td>
+                        <td>${item.rating}</td>
+                        <td>${item.note || '-'}</td>
+                    </tr>
+                `).join('');
+                document.querySelector('#professionalRating tbody').innerHTML = ratingHtml;
+            }
+            
+            // Emulation rating
+            if (commander.emulationRating && commander.emulationRating.length > 0) {
+                const emulationHtml = commander.emulationRating.map(item => `
+                    <tr>
+                        <td>${item.year}</td>
+                        <td>${item.title}</td>
+                        <td>${item.note || '-'}</td>
+                    </tr>
+                `).join('');
+                document.querySelector('#emulationRating tbody').innerHTML = emulationHtml;
+            }
+        }
+
+        function fillValue(elementId, value) {
+            const element = document.getElementById(elementId);
+            if (value && value !== '-') {
+                element.textContent = value;
+                element.classList.remove('empty');
+            } else {
+                element.textContent = 'Chưa cập nhật';
+                element.classList.add('empty');
+            }
+        }
+
+        function editCommander() {
+            window.location.href = `edit-commander.html?id=${commanderId}`;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (checkAuth()) {
+                loadCommander();
+            }
+        });
+    </script>
+</body>
+</html>

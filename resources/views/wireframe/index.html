@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Sơ đồ tổ chức - Đội Sát hạch, cấp GPLX CGĐB</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-body: #f4f6fb;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-soft: #e0ebff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border-soft: #e5e7eb;
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius-xl: 18px;
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            box-shadow: var(--shadow-soft);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-sub);
+            padding: 0 32px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            margin: 0 16px 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-sub);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .sidebar-user {
+            position: sticky;
+            bottom: 0;
+            padding: 16px;
+            margin: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .user-details p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        /* HEADER */
+        .page-header {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            padding: 32px 28px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle { 
+            font-size: 15px; 
+            opacity: 0.9; 
+        }
+
+        /* STATS */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-details h3 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .stat-details p {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        /* ORG TREE VERTICAL */
+        .org-tree-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 32px;
+            overflow-x: auto;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* TREE STRUCTURE */
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .tree-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            margin: 0;
+        }
+
+        .node-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            margin-bottom: 40px;
+            min-width: 280px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .node-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .node-card.deputy {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        }
+
+        .node-card.officer {
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+        }
+
+        .node-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .node-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .node-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .node-position {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-bottom: 4px;
+        }
+
+        .node-rank {
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        /* Connector lines */
+        .tree-node::before {
+            content: '';
+            position: absolute;
+            top: 110px;
+            left: 50%;
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--primary), transparent);
+            transform: translateX(-50%);
+        }
+
+        .tree-node:first-child::before {
+            display: none;
+        }
+
+        /* Children container */
+        .tree-children {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            padding-top: 20px;
+        }
+
+        .tree-children::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            width: 2px;
+            height: 20px;
+            background: var(--primary);
+            transform: translateX(-50%);
+        }
+
+        .tree-children-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Deputy level container */
+        .deputy-level {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .deputy-level::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .deputy-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .deputy-branch::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            width: 2px;
+            height: 40px;
+            background: var(--primary);
+            transform: translateX(-50%);
+        }
+
+        /* Officers grid per deputy */
+        .officers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 30px;
+            max-width: 800px;
+        }
+
+        .officer-card {
+            background: white;
+            border: 2px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .officer-card::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            width: 2px;
+            height: 30px;
+            background: var(--primary-soft);
+            transform: translateX(-50%);
+        }
+
+        .officer-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
+        }
+
+        .officer-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            border: 3px solid var(--primary-soft);
+            overflow: hidden;
+            background: #f3f4f6;
+        }
+
+        .officer-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .officer-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .officer-position {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .deputy-level {
+                flex-direction: column;
+                gap: 40px;
+            }
+
+            .deputy-level::before {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .org-tree-container {
+                padding: 20px;
+            }
+
+            .node-card {
+                min-width: 240px;
+                padding: 16px 20px;
+            }
+
+            .officers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">ĐỘI SÁT HẠCH</h2>
+                <p class="sidebar-subtitle">Phòng CSGT - CA Quảng Ninh</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Tổng quan</div>
+                    <div class="nav-item">
+                        <a href="introduction.html" class="nav-link">
+                            <span class="nav-icon">📝</span>
+                            Lời nói đầu
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="history.html" class="nav-link">
+                            <span class="nav-icon">📜</span>
+                            Lịch sử hình thành
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="functions.html" class="nav-link">
+                            <span class="nav-icon">⚙️</span>
+                            Chức năng, nhiệm vụ
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Quản lý cán bộ</div>
+                    <div class="nav-item">
+                        <a href="leaders-room.html" class="nav-link">
+                            <span class="nav-icon">👔</span>
+                            Lãnh đạo phòng
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="leaders-team.html" class="nav-link">
+                            <span class="nav-icon">🎖️</span>
+                            Chỉ huy đội
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="officers.html" class="nav-link">
+                            <span class="nav-icon">👥</span>
+                            Cán bộ
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="transferred-list.html" class="nav-link">
+                            <span class="nav-icon">📤</span>
+                            Đã chuyển công tác
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="retired-list.html" class="nav-link">
+                            <span class="nav-icon">🏖️</span>
+                            Đã nghỉ hưu
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Hoạt động</div>
+                    <div class="nav-item">
+                        <a href="annual-results.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            Kết quả hằng năm
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="awards.html" class="nav-link">
+                            <span class="nav-icon">🏆</span>
+                            Khen thưởng, kỷ luật
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="activities.html" class="nav-link">
+                            <span class="nav-icon">🎯</span>
+                            Các hoạt động
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="media-gallery.html" class="nav-link">
+                            <span class="nav-icon">📸</span>
+                            Video & Ảnh
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="articles.html" class="nav-link">
+                            <span class="nav-icon">📰</span>
+                            Các bài viết
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Khác</div>
+                    <div class="nav-item">
+                        <a href="index.html" class="nav-link active">
+                            <span class="nav-icon">🌳</span>
+                            Sơ đồ tổ chức
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="profile.html" class="nav-link">
+                            <span class="nav-icon">👤</span>
+                            Hồ sơ cá nhân
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <h4 id="userName">Admin</h4>
+                        <p id="userRole">Quản trị viên</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="mobile-menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+
+            <!-- HEADER -->
+            <header class="page-header">
+                <h1 class="page-title">Sơ đồ tổ chức</h1>
+                <p class="page-subtitle">
+                    Đội Sát hạch, cấp GPLX CGĐB - Phòng Cảnh sát Giao thông, Công an tỉnh Quảng Ninh
+                </p>
+            </header>
+
+            <!-- STATS -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-details">
+                        <h3>14</h3>
+                        <p>Tổng số CBCS</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎖️</div>
+                    <div class="stat-details">
+                        <h3>01</h3>
+                        <p>Đội trưởng</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎖️</div>
+                    <div class="stat-details">
+                        <h3>03</h3>
+                        <p>Phó đội trưởng</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍💼</div>
+                    <div class="stat-details">
+                        <h3>10</h3>
+                        <p>Cán bộ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORG TREE -->
+            <div class="org-tree-container">
+                <h2 class="section-title">
+                    <span>🌳</span>
+                    Cơ cấu tổ chức
+                </h2>
+
+                <div class="tree">
+                    <!-- ĐỘI TRƯỞNG -->
+                    <div class="tree-node">
+                        <div class="node-card" onclick="viewDetail('commander', 1)">
+                            <div class="node-avatar">
+                                <img src="assets/images/1.png" alt="Đội trưởng">
+                            </div>
+                            <div class="node-name">Nguyễn Văn A</div>
+                            <div class="node-position">Đội trưởng</div>
+                            <div class="node-rank">Thượng úy</div>
+                        </div>
+                    </div>
+
+                    <!-- PHÓ ĐỘI TRƯỞNG -->
+                    <div class="deputy-level">
+                        <!-- PHÓ ĐỘI TRƯỞNG 1 -->
+                        <div class="deputy-branch">
+                            <div class="node-card deputy" onclick="viewDetail('commander', 2)">
+                                <div class="node-avatar">
+                                    <img src="assets/images/2.png" alt="Phó đội trưởng">
+                                </div>
+                                <div class="node-name">Trần Văn B</div>
+                                <div class="node-position">Phó đội trưởng</div>
+                                <div class="node-rank">Đại úy</div>
+                            </div>
+
+                            <!-- CÁN BỘ THUỘC PHÓ ĐỘI TRƯỞNG 1 -->
+                            <div class="officers-grid">
+                                <div class="officer-card" onclick="viewDetail('officer', 1)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/5.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Phạm Văn E</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 2)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/6.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Hoàng Thị F</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 3)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/7.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Lý Văn G</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PHÓ ĐỘI TRƯỞNG 2 -->
+                        <div class="deputy-branch">
+                            <div class="node-card deputy" onclick="viewDetail('commander', 3)">
+                                <div class="node-avatar">
+                                    <img src="assets/images/3.png" alt="Phó đội trưởng">
+                                </div>
+                                <div class="node-name">Lê Văn C</div>
+                                <div class="node-position">Phó đội trưởng</div>
+                                <div class="node-rank">Thượng úy</div>
+                            </div>
+
+                            <!-- CÁN BỘ THUỘC PHÓ ĐỘI TRƯỞNG 2 -->
+                            <div class="officers-grid">
+                                <div class="officer-card" onclick="viewDetail('officer', 4)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/8.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Vũ Thị H</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 5)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/9.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Đỗ Văn I</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 6)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/10.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Bùi Văn K</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PHÓ ĐỘI TRƯỞNG 3 -->
+                        <div class="deputy-branch">
+                            <div class="node-card deputy" onclick="viewDetail('commander', 4)">
+                                <div class="node-avatar">
+                                    <img src="assets/images/4.png" alt="Phó đội trưởng">
+                                </div>
+                                <div class="node-name">Phạm Văn D</div>
+                                <div class="node-position">Phó đội trưởng</div>
+                                <div class="node-rank">Thượng úy</div>
+                            </div>
+
+                            <!-- CÁN BỘ THUỘC PHÓ ĐỘI TRƯỞNG 3 -->
+                            <div class="officers-grid">
+                                <div class="officer-card" onclick="viewDetail('officer', 7)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/11.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Ngô Văn L</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 8)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/5.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Dương Thị M</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 9)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/6.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Phan Văn N</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                                <div class="officer-card" onclick="viewDetail('officer', 10)">
+                                    <div class="officer-avatar">
+                                        <img src="assets/images/7.png" alt="Cán bộ">
+                                    </div>
+                                    <div class="officer-name">Trương Văn O</div>
+                                    <div class="officer-position">Cán bộ</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Kiểm tra quyền truy cập
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const username = localStorage.getItem('username');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            // Cập nhật thông tin user
+            document.getElementById('userName').textContent = username === 'trienkhaiweb' ? 'Admin' : username;
+            document.getElementById('userRole').textContent = userRole === 'admin' ? 'Quản trị viên' : 'Cán bộ';
+            document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+            
+            return { username, userRole };
+        }
+
+        // Đăng xuất
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = 'login.html';
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // View detail
+        function viewDetail(type, id) {
+            if (type === 'commander') {
+                window.location.href = `commander-detail.html?id=${id}`;
+            } else if (type === 'officer') {
+                window.location.href = `officer-detail.html?id=${id}`;
+            }
+        }
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ sơ cá nhân - Hệ thống quản lý nhân sự</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-body: #f4f6fb;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-soft: #e0ebff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border-soft: #e5e7eb;
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius-xl: 18px;
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            box-shadow: var(--shadow-soft);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            margin: 0 16px 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-sub);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .sidebar-user {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .user-details p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-sub);
+            border: 1px solid var(--border-soft);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* PROFILE LAYOUT */
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+        }
+
+        .profile-sidebar {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 24px;
+            height: fit-content;
+        }
+
+        .profile-avatar-section {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #e5e7eb;
+            margin: 0 auto 16px;
+            border: 4px solid var(--primary-soft);
+        }
+
+        .profile-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .profile-id {
+            font-size: 12px;
+            color: var(--text-sub);
+            background: var(--primary-soft);
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .profile-quick-info {
+            border-top: 1px solid var(--border-soft);
+            padding-top: 20px;
+        }
+
+        .quick-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .quick-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .quick-info-label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .quick-info-value {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .profile-main {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 32px;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .profile-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .profile-subtitle {
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            margin-left: auto;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-group {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .info-group:last-child {
+            border-bottom: none;
+        }
+
+        .info-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 15px;
+            color: var(--text-main);
+            word-wrap: break-word;
+        }
+
+        .info-value.empty {
+            color: var(--text-sub);
+            font-style: italic;
+        }
+
+        /* STATS CARDS */
+        .stats-section {
+            margin: 24px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            padding: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Quản lý nhân sự</h2>
+                <p class="sidebar-subtitle">Phòng CĐS & Sát Hạch</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item" id="employeeListNav">
+                    <a href="dashboard.html" class="nav-link">
+                        <span class="nav-icon">👥</span>
+                        Danh sách nhân viên
+                    </a>
+                </div>
+                <div class="nav-item" id="addEmployeeNav">
+                    <a href="add-employee.html" class="nav-link">
+                        <span class="nav-icon">➕</span>
+                        Thêm nhân viên
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="profile.html" class="nav-link active">
+                        <span class="nav-icon">👤</span>
+                        Hồ sơ cá nhân
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <span class="nav-icon">📊</span>
+                        Sơ đồ tổ chức
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <h4 id="userName">Admin</h4>
+                        <p id="userRole">Quản trị viên</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="main-header">
+                <div>
+                    <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                    <h1 class="page-title">Hồ sơ cá nhân</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="editProfileBtn" onclick="editProfile()">
+                        ✏️ Chỉnh sửa
+                    </button>
+                </div>
+            </div>
+
+            <!-- STATS SECTION -->
+            <div class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="yearsWorked">0</div>
+                        <div class="stat-label">Năm làm việc</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-value" id="currentStatus">Hoạt động</div>
+                        <div class="stat-label">Trạng thái</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="profileCompletion">85%</div>
+                        <div class="stat-label">Hoàn thiện hồ sơ</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-layout">
+                <!-- PROFILE SIDEBAR -->
+                <div class="profile-sidebar">
+                    <div class="profile-avatar-section" id="profileAvatarSection">
+                        <!-- Sẽ được load bằng JavaScript -->
+                    </div>
+                    
+                    <div class="profile-quick-info" id="profileQuickInfo">
+                        <!-- Sẽ được load bằng JavaScript -->
+                    </div>
+                </div>
+
+                <!-- PROFILE MAIN -->
+                <div class="profile-main">
+                    <div class="profile-header">
+                        <div>
+                            <h2 class="profile-title">Thông tin chi tiết</h2>
+                            <p class="profile-subtitle">Thông tin cá nhân và công việc</p>
+                        </div>
+                    </div>
+
+                    <div class="info-grid" id="profileDetails">
+                        <!-- Sẽ được load bằng JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/employees-data.js"></script>
+    <script>
+        let currentUser = null;
+        let userProfile = null;
+
+        // Kiểm tra đăng nhập và xác định profile
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const username = localStorage.getItem('username');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            // Cập nhật thông tin user trong sidebar
+            document.getElementById('userName').textContent = username === 'trienkhaiweb' ? 'Admin' : 'User';
+            document.getElementById('userRole').textContent = userRole === 'admin' ? 'Quản trị viên' : 'Người dùng';
+            document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+            
+            // Ẩn các menu không dành cho user
+            if (userRole !== 'admin') {
+                document.getElementById('addEmployeeNav').style.display = 'none';
+                document.getElementById('employeeListNav').style.display = 'none';
+            }
+            
+            return { username, userRole };
+        }
+
+        // Lấy thông tin profile của user hiện tại
+        function getCurrentUserProfile() {
+            const { username, userRole } = currentUser;
+            
+            // Map username với employee ID
+            if (username === 'trienkhaiweb') {
+                // Admin tương ứng với Trưởng phòng - Nguyễn Văn A
+                return employeesData.find(emp => emp.id === 1);
+            } else if (username === 'user') {
+                // User tương ứng với X.Y - ID 11
+                return employeesData.find(emp => emp.id === 11);
+            }
+            
+            // Nếu không tìm thấy, tạo profile mặc định
+            return {
+                id: 0,
+                name: username === 'trienkhaiweb' ? 'Quản trị viên' : 'Người dùng',
+                role: userRole === 'admin' ? 'Quản trị viên' : 'Người dùng',
+                phone: 'Chưa cập nhật',
+                email: 'Chưa cập nhật',
+                department: 'Phòng CĐS & Sát Hạch',
+                position: userRole === 'admin' ? 'Quản trị viên' : 'Nhân viên',
+                avatar: 'assets/images/default-avatar.png',
+                startDate: '2023-01-01',
+                salary: '',
+                education: 'Chưa cập nhật',
+                address: 'Chưa cập nhật',
+                duties: 'Chưa cập nhật',
+                description: 'Chưa cập nhật'
+            };
+        }
+
+        // Tính số năm làm việc
+        function calculateYearsWorked(startDate) {
+            if (!startDate) return 0;
+            const start = new Date(startDate);
+            const now = new Date();
+            const years = now.getFullYear() - start.getFullYear();
+            return Math.max(0, years);
+        }
+
+        // Tính phần trăm hoàn thiện hồ sơ
+        function calculateProfileCompletion(profile) {
+            const fields = ['name', 'phone', 'email', 'position', 'education', 'address'];
+            const completed = fields.filter(field => profile[field] && profile[field] !== 'Chưa cập nhật').length;
+            return Math.round((completed / fields.length) * 100);
+        }
+
+        // Render avatar section
+        function renderAvatarSection(profile) {
+            const html = `
+                <div class="profile-avatar-large">
+                    <img src="${profile.avatar || 'assets/images/default-avatar.png'}" alt="${profile.name}" onerror="this.src='assets/images/default-avatar.png'">
+                </div>
+                <h3 class="profile-name">${profile.name}</h3>
+                <div class="profile-role">${profile.role}</div>
+                <div class="profile-id">ID: ${profile.id}</div>
+            `;
+            document.getElementById('profileAvatarSection').innerHTML = html;
+        }
+
+        // Render quick info
+        function renderQuickInfo(profile) {
+            const html = `
+                <div class="quick-info-item">
+                    <span class="quick-info-label">Email</span>
+                    <span class="quick-info-value">${profile.email || 'Chưa cập nhật'}</span>
+                </div>
+                <div class="quick-info-item">
+                    <span class="quick-info-label">Điện thoại</span>
+                    <span class="quick-info-value">${profile.phone || 'Chưa cập nhật'}</span>
+                </div>
+                <div class="quick-info-item">
+                    <span class="quick-info-label">Phòng ban</span>
+                    <span class="quick-info-value">${profile.department || 'Chưa cập nhật'}</span>
+                </div>
+                <div class="quick-info-item">
+                    <span class="quick-info-label">Ngày vào làm</span>
+                    <span class="quick-info-value">${profile.startDate ? new Date(profile.startDate).toLocaleDateString('vi-VN') : 'Chưa cập nhật'}</span>
+                </div>
+            `;
+            document.getElementById('profileQuickInfo').innerHTML = html;
+        }
+
+        // Render profile details
+        function renderProfileDetails(profile) {
+            const formatValue = (value) => value && value !== 'Chưa cập nhật' ? value : '<span class="empty">Chưa cập nhật</span>';
+            const formatCurrency = (value) => {
+                if (!value || value === 'Chưa cập nhật') return '<span class="empty">Chưa cập nhật</span>';
+                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+            };
+
+            const html = `
+                <div class="info-group">
+                    <div class="info-label">Họ và tên</div>
+                    <div class="info-value">${formatValue(profile.name)}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Chức vụ</div>
+                    <div class="info-value">${formatValue(profile.position)}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Số điện thoại</div>
+                    <div class="info-value">${formatValue(profile.phone)}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">${formatValue(profile.email)}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Phòng ban</div>
+                    <div class="info-value">${formatValue(profile.department)}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Ngày bắt đầu</div>
+                    <div class="info-value">${profile.startDate ? new Date(profile.startDate).toLocaleDateString('vi-VN') : '<span class="empty">Chưa cập nhật</span>'}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Mức lương</div>
+                    <div class="info-value">${formatCurrency(profile.salary)}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Trình độ học vấn</div>
+                    <div class="info-value">${formatValue(profile.education)}</div>
+                </div>
+                <div class="info-group info-group-full">
+                    <div class="info-label">Địa chỉ</div>
+                    <div class="info-value">${formatValue(profile.address)}</div>
+                </div>
+                <div class="info-group info-group-full">
+                    <div class="info-label">Nhiệm vụ công việc</div>
+                    <div class="info-value">${formatValue(profile.duties)}</div>
+                </div>
+                <div class="info-group info-group-full">
+                    <div class="info-label">Mô tả thêm</div>
+                    <div class="info-value">${formatValue(profile.description)}</div>
+                </div>
+            `;
+            document.getElementById('profileDetails').innerHTML = html;
+        }
+
+        // Update stats
+        function updateStats(profile) {
+            const yearsWorked = calculateYearsWorked(profile.startDate);
+            const completion = calculateProfileCompletion(profile);
+            
+            document.getElementById('yearsWorked').textContent = yearsWorked;
+            document.getElementById('profileCompletion').textContent = completion + '%';
+        }
+
+        // Chỉnh sửa profile
+        function editProfile() {
+            if (userProfile && userProfile.id > 0) {
+                window.location.href = `edit-employee.html?id=${userProfile.id}`;
+            } else {
+                alert('Không thể chỉnh sửa hồ sơ này!');
+            }
+        }
+
+        // Đăng xuất
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = 'login.html';
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Load và hiển thị profile
+        function loadProfile() {
+            userProfile = getCurrentUserProfile();
+            
+            renderAvatarSection(userProfile);
+            renderQuickInfo(userProfile);
+            renderProfileDetails(userProfile);
+            updateStats(userProfile);
+            
+            // Ẩn nút chỉnh sửa nếu không có profile thực tế
+            if (!userProfile || userProfile.id === 0) {
+                document.getElementById('editProfileBtn').style.display = 'none';
+            }
+        }
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = checkAuth();
+            if (currentUser) {
+                loadProfile();
+            }
+        });
+    </script>
+</body>
+</html>

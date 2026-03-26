@@ -1,0 +1,48 @@
+.info-card {
+    background: var(--bg-card);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 20px;
+}
+
+.info-card h5 {
+    margin-bottom: 1rem;
+    color: var(--text-main);
+}
+
+.info-card ul {
+    margin-bottom: 0;
+    padding-left: 1.5rem;
+}
+
+.info-card ul li {
+    margin-bottom: 0.5rem;
+    color: var(--text-sub);
+}
+
+.list-group-item {
+    border-radius: 8px !important;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-soft);
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    transform: translateX(5px);
+}
+
+.list-group-item i {
+    width: 20px;
+    margin-right: 8px;
+    color: var(--primary);
+}
+
+.alert-info {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--text-main);
+    border-radius: 12px;
+}
